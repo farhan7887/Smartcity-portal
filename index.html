@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart City Citizen Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2234;
+    --border: #1f2d45;
+    --accent: #00c9a7;
+    --accent2: #4f8ef7;
+    --danger: #f05454;
+    --warn: #f5a623;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(0,201,167,.07) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, rgba(79,142,247,.07) 0%, transparent 50%);
+  }
+  h1,h2,h3 { font-family: 'Syne', sans-serif; }
+
+  /* ---- TOPBAR ---- */
+  #topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(17,24,39,.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  #topbar .logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; letter-spacing:1px; }
+  #topbar .logo span { color: var(--accent); }
+  #topbar .user-badge {
+    display:none; align-items:center; gap:10px;
+    background: var(--surface2); border:1px solid var(--border);
+    padding: 8px 16px; border-radius: 30px; font-size:.85rem;
+  }
+  #topbar .user-badge.visible { display:flex; }
+  .dot { width:8px;height:8px;border-radius:50%;background:var(--accent); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ---- LAYOUT ---- */
+  #app { max-width: 920px; margin: 0 auto; padding: 32px 16px; }
+
+  /* ---- SCREEN ---- */
+  .screen { display:none; animation: fadeIn .35s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ---- CARD ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;
+    margin-bottom:20px;display:flex;align-items:center;gap:10px;
+  }
+  .card-title .icon { font-size:1.4rem; }
+
+  /* ---- MAIN MENU ---- */
+  #screen-main .hero {
+    text-align:center; padding: 48px 0 36px;
+  }
+  #screen-main .hero h1 { font-size:2.4rem; font-weight:800; line-height:1.2; }
+  #screen-main .hero h1 span { color:var(--accent); }
+  #screen-main .hero p { color:var(--muted); margin-top:10px; font-size:1rem; }
+  .main-btns { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-top:20px; }
+  @media(max-width:600px){ .main-btns{grid-template-columns:1fr;} }
+  .main-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 16px;
+    cursor:pointer; transition: all .25s;
+    text-align:center;
+  }
+  .main-btn:hover { border-color:var(--accent); background:rgba(0,201,167,.08); transform:translateY(-2px); }
+  .main-btn .icon { font-size:2.2rem; display:block; margin-bottom:10px; }
+  .main-btn .label { font-family:'Syne',sans-serif;font-weight:700;font-size:1rem; }
+  .main-btn .sub { color:var(--muted);font-size:.8rem;margin-top:4px; }
+
+  /* ---- FORM ---- */
+  .form-group { margin-bottom:16px; }
+  label { display:block; font-size:.82rem; color:var(--muted); margin-bottom:6px; letter-spacing:.5px; text-transform:uppercase; }
+  input, select, textarea {
+    width:100%; background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:8px; padding:11px 14px;
+    color:var(--text); font-family:'DM Sans',sans-serif;font-size:.95rem;
+    outline:none; transition:border-color .2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+  textarea { min-height:90px; resize:vertical; }
+  select option { background:var(--surface); }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 24px; border-radius:8px; border:none;
+    font-family:'Syne',sans-serif;font-weight:600;font-size:.9rem;
+    cursor:pointer; transition: all .2s; text-decoration:none;
+  }
+  .btn-primary { background:var(--accent); color:#0a0f1e; }
+  .btn-primary:hover { filter:brightness(1.1); transform:translateY(-1px); }
+  .btn-secondary { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn-danger:hover { filter:brightness(1.1); }
+  .btn-sm { padding:7px 16px; font-size:.82rem; }
+  .btn-block { width:100%; display:flex; }
+
+  /* ---- PILLS & BADGES ---- */
+  .badge {
+    display:inline-block; padding:3px 10px; border-radius:20px; font-size:.75rem; font-weight:600;
+  }
+  .badge-pending { background:rgba(245,166,35,.15); color:var(--warn); }
+  .badge-progress { background:rgba(79,142,247,.15); color:var(--accent2); }
+  .badge-resolved { background:rgba(0,201,167,.15); color:var(--accent); }
+  .badge-confirmed { background:rgba(0,201,167,.15); color:var(--accent); }
+  .badge-paid { background:rgba(0,201,167,.15); color:var(--accent); }
+  .badge-unpaid { background:rgba(240,84,84,.15); color:var(--danger); }
+  .badge-lost { background:rgba(240,84,84,.15); color:var(--danger); }
+  .badge-found { background:rgba(0,201,167,.15); color:var(--accent); }
+
+  /* ---- MENU GRID ---- */
+  .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:500px){ .menu-grid{grid-template-columns:1fr;} }
+  .menu-item {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:18px; cursor:pointer;
+    transition:all .2s; display:flex; align-items:center; gap:14px;
+  }
+  .menu-item:hover { border-color:var(--accent); background:rgba(0,201,167,.07); transform:translateY(-1px); }
+  .menu-item .mi-icon { font-size:1.6rem; }
+  .menu-item .mi-label { font-family:'Syne',sans-serif;font-weight:600;font-size:.95rem; }
+  .menu-item .mi-sub { color:var(--muted);font-size:.78rem;margin-top:2px; }
+
+  /* ---- COMPLAINT CARD ---- */
+  .comp-card {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:16px; margin-bottom:12px;
+  }
+  .comp-card .comp-id { font-family:'Syne',sans-serif;font-size:.8rem;color:var(--muted); }
+  .comp-card .comp-type { font-weight:600;margin:4px 0; }
+  .comp-card .comp-desc { font-size:.87rem;color:var(--muted);margin-bottom:8px; }
+
+  /* ---- BILL CARD ---- */
+  .bill-card { background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px; }
+  .bill-amount { font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent); }
+
+  /* ---- ANNOUNCEMENT ---- */
+  .ann-item { border-left:3px solid var(--accent);padding:12px 16px;margin-bottom:12px;background:var(--surface2);border-radius:0 8px 8px 0; }
+  .ann-cat { font-size:.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:4px; }
+  .ann-title { font-family:'Syne',sans-serif;font-weight:700;margin-bottom:4px; }
+  .ann-desc { font-size:.87rem;color:var(--muted); }
+
+  /* ---- EMERGENCY ---- */
+  .emer-item { background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px; }
+  .emer-name { font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:8px; }
+  .emer-row { display:flex;justify-content:space-between;font-size:.87rem;margin-bottom:4px;color:var(--muted); }
+  .emer-row span:last-child { color:var(--text);font-weight:500; }
+
+  /* ---- STARS ---- */
+  .stars { display:flex;gap:6px; }
+  .star { font-size:1.6rem;cursor:pointer;color:var(--muted);transition:color .15s; }
+  .star.active,.star:hover { color:#f5c518; }
+
+  /* ---- APPT ---- */
+  .appt-card { background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px; }
+
+  /* ---- LF ---- */
+  .lf-card { background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px; }
+
+  /* ---- ADMIN TABLE ---- */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%;border-collapse:collapse;font-size:.87rem; }
+  th { background:var(--surface2);padding:10px 14px;text-align:left;font-family:'Syne',sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted); }
+  td { padding:10px 14px;border-bottom:1px solid var(--border); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+
+  /* ---- ALERTS ---- */
+  .alert { padding:12px 16px;border-radius:8px;font-size:.9rem;margin-bottom:16px; }
+  .alert-success { background:rgba(0,201,167,.12);border:1px solid rgba(0,201,167,.3);color:var(--accent); }
+  .alert-error { background:rgba(240,84,84,.12);border:1px solid rgba(240,84,84,.3);color:var(--danger); }
+
+  /* ---- BACK ---- */
+  .back-row { display:flex;align-items:center;gap:8px;margin-bottom:20px; }
+  .back-btn { background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;display:flex;align-items:center;gap:4px;padding:0;font-family:'DM Sans',sans-serif; }
+  .back-btn:hover { color:var(--text); }
+
+  /* ---- SECTION TITLE ---- */
+  .sec-title { font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:6px; }
+  .sec-sub { color:var(--muted);font-size:.87rem;margin-bottom:24px; }
+
+  /* ---- DIVIDER ---- */
+  hr { border:none;border-top:1px solid var(--border);margin:20px 0; }
+
+  /* ---- PASSWORD RULES ---- */
+  .pw-rules { background:var(--surface2);border-radius:8px;padding:12px 16px;margin-top:8px;font-size:.82rem; }
+  .pw-rule { display:flex;align-items:center;gap:6px;padding:2px 0;color:var(--muted); }
+  .pw-rule.ok { color:var(--accent); }
+  .pw-rule::before { content:'○';font-size:.7rem; }
+  .pw-rule.ok::before { content:'●'; }
+
+  /* ---- SLOTS ---- */
+  .slot-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+  .slot-btn { background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif;color:var(--text);font-size:.9rem; }
+  .slot-btn:hover,.slot-btn.selected { border-color:var(--accent);background:rgba(0,201,167,.1);color:var(--accent); }
+
+  /* ---- FEEDBACK CHART ---- */
+  .fb-row { display:flex;align-items:center;gap:12px;margin-bottom:12px; }
+  .fb-label { width:140px;font-size:.87rem; }
+  .fb-bar-bg { flex:1;background:var(--surface2);border-radius:4px;height:8px;overflow:hidden; }
+  .fb-bar { height:100%;background:var(--accent);border-radius:4px;transition:width .6s ease; }
+  .fb-val { width:70px;text-align:right;font-size:.82rem;color:var(--muted); }
+
+  /* ---- CONTACT US ---- */
+  .contact-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    margin-bottom: 16px; display:flex; align-items:center; gap:20px;
+    transition: all .25s; text-decoration:none; color:var(--text);
+  }
+  .contact-card:hover { border-color:var(--accent); transform:translateY(-2px); background:rgba(0,201,167,.06); }
+  .contact-icon { font-size:2.4rem; flex-shrink:0; }
+  .contact-label { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; }
+  .contact-val { color:var(--accent); font-size:.9rem; margin-top:3px; }
+  .contact-sub { color:var(--muted); font-size:.8rem; margin-top:2px; }
+  .wa-btn {
+    display:inline-flex; align-items:center; gap:10px;
+    background: #25D366; color:#fff;
+    padding:14px 28px; border-radius:10px;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:1rem;
+    text-decoration:none; transition:all .2s; margin-top:8px;
+    box-shadow: 0 4px 20px rgba(37,211,102,.3);
+  }
+  .wa-btn:hover { filter:brightness(1.1); transform:translateY(-2px); box-shadow:0 6px 24px rgba(37,211,102,.45); }
+
+  /* ---- UTILITY ---- */
+  .flex { display:flex; } .gap-2 { gap:8px; } .gap-3 { gap:12px; }
+  .mt-2 { margin-top:8px; } .mt-3 { margin-top:12px; } .mt-4 { margin-top:16px; }
+  .empty { text-align:center;padding:40px;color:var(--muted);font-size:.95rem; }
+  .filter-row { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px; }
+  .filter-btn { background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 16px;cursor:pointer;font-size:.82rem;color:var(--muted);transition:all .2s; }
+  .filter-btn:hover,.filter-btn.active { border-color:var(--accent);color:var(--accent); }
+  .admin-tabs { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px; }
+  .admin-tab { background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 18px;cursor:pointer;font-size:.85rem;transition:all .2s; }
+  .admin-tab:hover,.admin-tab.active { border-color:var(--accent);color:var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">🏙️ Smart<span>City</span></div>
+  <div class="user-badge" id="user-badge">
+    <div class="dot"></div>
+    <span id="badge-name">Citizen</span>
+    <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <div class="screen active" id="screen-main">
+    <div class="hero">
+      <h1>Smart City<br/><span>Citizen Portal</span></h1>
+      <p>Your one-stop platform for city services, complaints & more</p>
+    </div>
+    <div class="main-btns">
+      <div class="main-btn" onclick="show('screen-register')">
+        <span class="icon">📝</span>
+        <div class="label">Register</div>
+        <div class="sub">Create an account</div>
+      </div>
+      <div class="main-btn" onclick="show('screen-login')">
+        <span class="icon">👤</span>
+        <div class="label">Citizen Login</div>
+        <div class="sub">Access your portal</div>
+      </div>
+      <div class="main-btn" onclick="show('screen-admin-login')">
+        <span class="icon">🛡️</span>
+        <div class="label">Admin Login</div>
+        <div class="sub">City management</div>
+      </div>
+      <div class="main-btn" onclick="show('screen-contact')" style="border-color:rgba(37,211,102,.4);background:rgba(37,211,102,.05);">
+        <span class="icon">💬</span>
+        <div class="label" style="color:#25D366;">Contact Us</div>
+        <div class="sub">WhatsApp support</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== REGISTER ===================== -->
+  <div class="screen" id="screen-register">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-main')">← Back</button></div>
+    <div class="sec-title">Create Account</div>
+    <div class="sec-sub">Register as a citizen to access city services</div>
+    <div class="card">
+      <div id="reg-alert"></div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="e.g. Ali Hassan"/>
+      </div>
+      <div class="form-group">
+        <label>CNIC</label>
+        <input type="text" id="reg-cnic" placeholder="35202-1234567-9" maxlength="15"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Min 8 chars" oninput="checkPwRules(this.value)"/>
+        <div class="pw-rules mt-2">
+          <div class="pw-rule" id="pr-len">Minimum 8 characters</div>
+          <div class="pw-rule" id="pr-upper">At least 1 uppercase letter</div>
+          <div class="pw-rule" id="pr-lower">At least 1 lowercase letter</div>
+          <div class="pw-rule" id="pr-digit">At least 1 digit (0-9)</div>
+          <div class="pw-rule" id="pr-special">At least 1 special character (!@#$%^&*)</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Area / Ward</label>
+        <input type="text" id="reg-area" placeholder="e.g. Saddar, Rawalpindi"/>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" id="reg-phone" placeholder="e.g. 0300-1234567"/>
+      </div>
+      <button class="btn btn-primary btn-block mt-4" onclick="register()">Register Now</button>
+    </div>
+  </div>
+
+  <!-- ===================== CITIZEN LOGIN ===================== -->
+  <div class="screen" id="screen-login">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-main')">← Back</button></div>
+    <div class="sec-title">Citizen Login</div>
+    <div class="sec-sub">Enter your credentials to continue</div>
+    <div class="card" style="max-width:420px;margin:0 auto;">
+      <div id="login-alert"></div>
+      <div class="form-group">
+        <label>CNIC</label>
+        <input type="text" id="login-cnic" placeholder="35202-1234567-9"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Your password"/>
+      </div>
+      <button class="btn btn-primary btn-block mt-4" onclick="citizenLogin()">Login</button>
+    </div>
+  </div>
+
+  <!-- ===================== CITIZEN MENU ===================== -->
+  <div class="screen" id="screen-citizen">
+    <div class="sec-title">Welcome, <span id="citizen-name-title">Citizen</span> 👋</div>
+    <div class="sec-sub">What would you like to do today?</div>
+    <div class="menu-grid">
+      <div class="menu-item" onclick="show('screen-complaint')">
+        <div class="mi-icon">📢</div>
+        <div><div class="mi-label">Submit Complaint</div><div class="mi-sub">Report issues in your area</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-my-complaints')">
+        <div class="mi-icon">📋</div>
+        <div><div class="mi-label">My Complaints</div><div class="mi-sub">Track complaint status</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-bill')">
+        <div class="mi-icon">💡</div>
+        <div><div class="mi-label">Utility Bill</div><div class="mi-sub">Check & pay bills</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-announcements')">
+        <div class="mi-icon">📣</div>
+        <div><div class="mi-label">Announcements</div><div class="mi-sub">City news & updates</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-emergency')">
+        <div class="mi-icon">🚨</div>
+        <div><div class="mi-label">Emergency Contacts</div><div class="mi-sub">Police, Fire, Ambulance</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-appointment')">
+        <div class="mi-icon">📅</div>
+        <div><div class="mi-label">Book Appointment</div><div class="mi-sub">Visit city offices</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-my-appts')">
+        <div class="mi-icon">🗓️</div>
+        <div><div class="mi-label">My Appointments</div><div class="mi-sub">View your bookings</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-lf')">
+        <div class="mi-icon">🔍</div>
+        <div><div class="mi-label">Lost & Found</div><div class="mi-sub">Community board</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-feedback')">
+        <div class="mi-icon">⭐</div>
+        <div><div class="mi-label">Give Feedback</div><div class="mi-sub">Rate city services</div></div>
+      </div>
+      <div class="menu-item" onclick="show('screen-contact')">
+        <div class="mi-icon">💬</div>
+        <div><div class="mi-label">Contact Us</div><div class="mi-sub">WhatsApp & support</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CONTACT US ===================== -->
+  <div class="screen" id="screen-contact">
+    <div class="back-row"><button class="back-btn" onclick="loggedIn ? show('screen-citizen') : show('screen-main')">← Back</button></div>
+    <div class="sec-title">Contact Us</div>
+    <div class="sec-sub">Reach out — we're here to help you</div>
+
+    <a class="contact-card" href="https://wa.me/923344890832" target="_blank">
+      <div class="contact-icon">💬</div>
+      <div>
+        <div class="contact-label">WhatsApp Support</div>
+        <div class="contact-val">+92 334 4890832</div>
+        <div class="contact-sub">Tap to open in WhatsApp</div>
+      </div>
+      <div style="margin-left:auto;font-size:.8rem;color:var(--accent);">→</div>
+    </a>
+
+    <div class="card" style="text-align:center;padding:36px 28px;">
+      <div style="font-size:3rem;margin-bottom:12px;">📲</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;margin-bottom:6px;">Chat with us on WhatsApp</div>
+      <div style="color:var(--muted);font-size:.87rem;margin-bottom:20px;">For complaints, queries, or assistance — message us directly and we'll get back to you as soon as possible.</div>
+      <a class="wa-btn" href="https://wa.me/923344890832?text=Hello%2C%20I%20need%20help%20with%20the%20Smart%20City%20Portal." target="_blank">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Open WhatsApp
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🕐</span>Support Hours</div>
+      <div style="display:grid;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);">Monday – Friday</span><span>9:00 AM – 6:00 PM</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);">Saturday</span><span>10:00 AM – 2:00 PM</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;padding:10px 0;">
+          <span style="color:var(--muted);">Sunday / Holidays</span><span style="color:var(--muted);">Closed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== COMPLAINT ===================== -->
+  <div class="screen" id="screen-complaint">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">Submit a Complaint</div>
+    <div class="sec-sub">Tell us about an issue in your area</div>
+    <div class="card">
+      <div id="comp-alert"></div>
+      <div class="form-group">
+        <label>Complaint Type</label>
+        <select id="comp-type">
+          <option value="Electricity">⚡ Electricity</option>
+          <option value="Water">💧 Water</option>
+          <option value="Roads">🛣️ Roads</option>
+          <option value="Sanitation">🗑️ Sanitation</option>
+          <option value="Other">🔧 Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="comp-desc" placeholder="Describe the issue in detail..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block mt-4" onclick="submitComplaint()">Submit Complaint</button>
+    </div>
+  </div>
+
+  <!-- ===================== MY COMPLAINTS ===================== -->
+  <div class="screen" id="screen-my-complaints">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">My Complaints</div>
+    <div class="sec-sub">Track the status of your submitted complaints</div>
+    <div id="my-comp-list"></div>
+  </div>
+
+  <!-- ===================== BILL ===================== -->
+  <div class="screen" id="screen-bill">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">Utility Bill</div>
+    <div class="sec-sub">Enter your account number to check your bill</div>
+    <div class="card" style="max-width:480px;">
+      <div id="bill-alert"></div>
+      <div class="form-group">
+        <label>Account Number</label>
+        <input type="text" id="bill-acc" placeholder="e.g. 10001"/>
+      </div>
+      <button class="btn btn-primary mt-3" onclick="checkBill()">Check Bill</button>
+    </div>
+    <div id="bill-result"></div>
+  </div>
+
+  <!-- ===================== ANNOUNCEMENTS ===================== -->
+  <div class="screen" id="screen-announcements">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">City Announcements</div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterAnn('All',this)">All</button>
+      <button class="filter-btn" onclick="filterAnn('Roads',this)">🛣️ Roads</button>
+      <button class="filter-btn" onclick="filterAnn('Water',this)">💧 Water</button>
+      <button class="filter-btn" onclick="filterAnn('Health',this)">🏥 Health</button>
+      <button class="filter-btn" onclick="filterAnn('Events',this)">🎉 Events</button>
+      <button class="filter-btn" onclick="filterAnn('Transport',this)">🚌 Transport</button>
+    </div>
+    <div id="ann-list"></div>
+  </div>
+
+  <!-- ===================== EMERGENCY ===================== -->
+  <div class="screen" id="screen-emergency">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">Emergency Services</div>
+    <div class="sec-sub">Immediate help when you need it</div>
+    <div class="emer-item">
+      <div class="emer-name">🚔 Police</div>
+      <div class="emer-row"><span>Emergency</span><span>15</span></div>
+      <div class="emer-row"><span>City HQ</span><span>051-9261200</span></div>
+      <div class="emer-row"><span>Nearest Station</span><span>Saddar Police Station</span></div>
+    </div>
+    <div class="emer-item">
+      <div class="emer-name">🔥 Fire Brigade</div>
+      <div class="emer-row"><span>Emergency</span><span>16</span></div>
+      <div class="emer-row"><span>City Station</span><span>051-9290055</span></div>
+    </div>
+    <div class="emer-item">
+      <div class="emer-name">🚑 Ambulance</div>
+      <div class="emer-row"><span>Emergency</span><span>115</span></div>
+      <div class="emer-row"><span>Edhi Foundation</span><span>115</span></div>
+    </div>
+    <div class="emer-item">
+      <div class="emer-name">🆘 Rescue 1122</div>
+      <div class="emer-row"><span>Emergency</span><span>1122</span></div>
+      <div class="emer-row"><span>Availability</span><span>24/7 across the city</span></div>
+    </div>
+    <div class="emer-item">
+      <div class="emer-name">🏥 Hospitals</div>
+      <div class="emer-row"><span>Holy Family Hospital</span><span>051-9290301</span></div>
+      <div class="emer-row"><span>Benazir Bhutto Hosp.</span><span>051-9290100</span></div>
+      <div class="emer-row"><span>CMH Rawalpindi</span><span>051-9271333</span></div>
+    </div>
+  </div>
+
+  <!-- ===================== APPOINTMENT ===================== -->
+  <div class="screen" id="screen-appointment">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">Book Appointment</div>
+    <div class="sec-sub">Schedule a visit to a city office</div>
+    <div class="card">
+      <div id="appt-alert"></div>
+      <div class="form-group">
+        <label>Select Office</label>
+        <select id="appt-office">
+          <option value="NADRA Office">🪪 NADRA Office</option>
+          <option value="Municipal Committee">🏛️ Municipal Committee</option>
+          <option value="City Health Center">🏥 City Health Center</option>
+          <option value="Utility Office">⚡ Utility Office</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="appt-date"/>
+      </div>
+      <div class="form-group">
+        <label>Time Slot</label>
+        <div class="slot-grid" id="slot-grid">
+          <div class="slot-btn" onclick="selectSlot(this,'09:00 AM')">09:00 AM</div>
+          <div class="slot-btn" onclick="selectSlot(this,'11:00 AM')">11:00 AM</div>
+          <div class="slot-btn" onclick="selectSlot(this,'02:00 PM')">02:00 PM</div>
+          <div class="slot-btn" onclick="selectSlot(this,'04:00 PM')">04:00 PM</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block mt-4" onclick="bookAppointment()">Confirm Booking</button>
+    </div>
+  </div>
+
+  <!-- ===================== MY APPOINTMENTS ===================== -->
+  <div class="screen" id="screen-my-appts">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">My Appointments</div>
+    <div id="my-appt-list"></div>
+  </div>
+
+  <!-- ===================== LOST & FOUND ===================== -->
+  <div class="screen" id="screen-lf">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">Lost & Found Board</div>
+    <div class="flex gap-2 mt-2" style="margin-bottom:20px;">
+      <button class="btn btn-primary btn-sm" onclick="show('screen-lf-post','Lost')">📌 Post Lost Item</button>
+      <button class="btn btn-secondary btn-sm" onclick="show('screen-lf-post','Found')">📌 Post Found Item</button>
+    </div>
+    <div class="form-group">
+      <input type="text" id="lf-search" placeholder="🔍 Search by item or area..." oninput="renderLF()"/>
+    </div>
+    <div id="lf-list"></div>
+  </div>
+
+  <!-- ===================== LF POST ===================== -->
+  <div class="screen" id="screen-lf-post">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-lf')">← Back</button></div>
+    <div class="sec-title" id="lf-post-title">Post Item</div>
+    <div class="card">
+      <div id="lf-alert"></div>
+      <div class="form-group">
+        <label>Item Name / Description</label>
+        <input type="text" id="lf-item" placeholder="e.g. Black wallet, Samsung phone..."/>
+      </div>
+      <div class="form-group">
+        <label>Your Contact Number</label>
+        <input type="text" id="lf-contact" placeholder="e.g. 0300-1234567"/>
+      </div>
+      <div class="form-group">
+        <label>Area</label>
+        <input type="text" id="lf-area" placeholder="e.g. Committee Chowk, Rawalpindi"/>
+      </div>
+      <button class="btn btn-primary btn-block mt-4" onclick="postLF()">Submit Post</button>
+    </div>
+  </div>
+
+  <!-- ===================== FEEDBACK ===================== -->
+  <div class="screen" id="screen-feedback">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-citizen')">← Back</button></div>
+    <div class="sec-title">Rate City Services</div>
+    <div class="sec-sub">Your feedback helps improve our city</div>
+    <div class="card">
+      <div id="fb-alert"></div>
+      <div class="form-group">
+        <label>Select Service</label>
+        <select id="fb-service">
+          <option value="Water Supply">💧 Water Supply</option>
+          <option value="Electricity">⚡ Electricity</option>
+          <option value="Road Condition">🛣️ Road Condition</option>
+          <option value="Sanitation">🗑️ Sanitation</option>
+          <option value="City Transport">🚌 City Transport</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Rating</label>
+        <div class="stars" id="stars">
+          <span class="star" onclick="setRating(1)">★</span>
+          <span class="star" onclick="setRating(2)">★</span>
+          <span class="star" onclick="setRating(3)">★</span>
+          <span class="star" onclick="setRating(4)">★</span>
+          <span class="star" onclick="setRating(5)">★</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block mt-4" onclick="submitFeedback()">Submit Feedback</button>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN LOGIN ===================== -->
+  <div class="screen" id="screen-admin-login">
+    <div class="back-row"><button class="back-btn" onclick="show('screen-main')">← Back</button></div>
+    <div class="sec-title">Admin Login</div>
+    <div class="card" style="max-width:420px;margin:0 auto;">
+      <div id="admin-login-alert"></div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="admin-user" placeholder="Admin username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="admin-pass" placeholder="Admin password"/>
+      </div>
+      <button class="btn btn-primary btn-block mt-4" onclick="adminLogin()">Login as Admin</button>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN PANEL ===================== -->
+  <div class="screen" id="screen-admin">
+    <div class="flex" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="sec-title">🛡️ Admin Dashboard</div>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    </div>
+    <div class="sec-sub">Manage city complaints, citizens, and more</div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="adminTab('complaints',this)">📢 Complaints</button>
+      <button class="admin-tab" onclick="adminTab('citizens',this)">👥 Citizens</button>
+      <button class="admin-tab" onclick="adminTab('appointments',this)">📅 Appointments</button>
+      <button class="admin-tab" onclick="adminTab('feedback',this)">⭐ Feedback</button>
+      <button class="admin-tab" onclick="adminTab('lf',this)">🔍 Lost &amp; Found</button>
+    </div>
+    <div id="admin-complaints">
+      <div class="card">
+        <div class="card-title"><span class="icon">📢</span>All Complaints</div>
+        <div id="admin-comp-list"></div>
+      </div>
+    </div>
+    <div id="admin-citizens" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span class="icon">👥</span>Registered Citizens</div>
+        <div id="admin-cit-list"></div>
+      </div>
+    </div>
+    <div id="admin-appointments" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span class="icon">📅</span>All Appointments</div>
+        <div id="admin-appt-list"></div>
+      </div>
+    </div>
+    <div id="admin-feedback" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span class="icon">⭐</span>Service Ratings</div>
+        <div id="admin-fb-list"></div>
+      </div>
+    </div>
+    <div id="admin-lf" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span class="icon">🔍</span>Lost &amp; Found Board</div>
+        <div id="admin-lf-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ============================================================
+//                        DATA STORE
+// ============================================================
+let citizens = [];
+let complaints = [];
+let appointments = [];
+let feedback = [];
+let lostFound = [];
+let loggedIn = null; // citizen object
+let isAdmin = false;
+let selectedSlot = '';
+let currentRating = 0;
+let lfPostType = 'Lost';
+let compCount = 1000;
+let billAccounts = [
+  { id:'10001', name:'Ali Hassan',   amount:2500, paid:false },
+  { id:'10002', name:'Sara Khan',    amount:1800, paid:false },
+  { id:'10003', name:'Umar Farooq', amount:3200, paid:false },
+  { id:'10004', name:'Hina Malik',   amount:1500, paid:false },
+  { id:'10005', name:'Bilal Ahmed',  amount:2100, paid:false },
+];
+const announcements = [
+  { title:'Road Repair Work',       desc:'Main boulevard will be closed for repair from Monday to Friday.', category:'Roads' },
+  { title:'Water Supply Shutdown',  desc:'Water supply will remain off on Sunday 6am to 2pm for maintenance.', category:'Water' },
+  { title:'Free Health Camp',       desc:'Free medical checkup camp at City Hall on 30th of this month.', category:'Health' },
+  { title:'Eid Holiday Notice',     desc:'All city offices will remain closed on Eid holidays (3 days).', category:'Events' },
+  { title:'New Bus Route Launch',   desc:'New bus route 42 launched from Saddar to Airport, timings 6am-10pm.', category:'Transport' },
+];
+
+// ============================================================
+//                       NAVIGATION
+// ============================================================
+function show(id, extra) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  // Render dynamic screens
+  if (id === 'screen-my-complaints') renderMyComplaints();
+  if (id === 'screen-my-appts') renderMyAppts();
+  if (id === 'screen-lf') renderLF();
+  if (id === 'screen-announcements') renderAnnouncements('All');
+  if (id === 'screen-admin') { renderAdminComplaints(); }
+  if (id === 'screen-lf-post') {
+    lfPostType = extra || 'Lost';
+    document.getElementById('lf-post-title').textContent = (lfPostType === 'Lost' ? '📌 Post Lost Item' : '📌 Post Found Item');
+    document.getElementById('lf-item').value = '';
+    document.getElementById('lf-contact').value = '';
+    document.getElementById('lf-area').value = '';
+    document.getElementById('lf-alert').innerHTML = '';
+  }
+}
+
+// ============================================================
+//                      VALIDATION
+// ============================================================
+function isValidCNIC(c) { return /^\d{5}-\d{7}-\d{1}$/.test(c); }
+function isValidPassword(p) {
+  return p.length >= 8 &&
+    /[A-Z]/.test(p) && /[a-z]/.test(p) &&
+    /[0-9]/.test(p) && /[!@#$%^&*]/.test(p);
+}
+function checkPwRules(v) {
+  toggle('pr-len',    v.length >= 8);
+  toggle('pr-upper',  /[A-Z]/.test(v));
+  toggle('pr-lower',  /[a-z]/.test(v));
+  toggle('pr-digit',  /[0-9]/.test(v));
+  toggle('pr-special',/[!@#$%^&*]/.test(v));
+}
+function toggle(id, ok) {
+  document.getElementById(id).classList.toggle('ok', ok);
+}
+function alert_(id, msg, type='error') {
+  document.getElementById(id).innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+function clearAlert(id) { document.getElementById(id).innerHTML = ''; }
+
+// ============================================================
+//                      REGISTRATION
+// ============================================================
+function register() {
+  const name = document.getElementById('reg-name').value.trim();
+  const cnic = document.getElementById('reg-cnic').value.trim();
+  const pass = document.getElementById('reg-pass').value.trim();
+  const area = document.getElementById('reg-area').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+
+  if (!name) { alert_('reg-alert','Name cannot be empty.'); return; }
+  if (!isValidCNIC(cnic)) { alert_('reg-alert','Invalid CNIC format! Use: 35202-1234567-9'); return; }
+  if (citizens.find(c => c.cnic === cnic)) { alert_('reg-alert','This CNIC is already registered!'); return; }
+  if (!isValidPassword(pass)) { alert_('reg-alert','Password does not meet the requirements.'); return; }
+  if (!area) { alert_('reg-alert','Area cannot be empty.'); return; }
+  if (!phone) { alert_('reg-alert','Phone cannot be empty.'); return; }
+
+  citizens.push({ name, cnic, pass, area, phone });
+  alert_('reg-alert', `✅ Registration Successful! Welcome, ${name}!`, 'success');
+  setTimeout(() => show('screen-login'), 1500);
+}
+
+// ============================================================
+//                      CITIZEN LOGIN
+// ============================================================
+function citizenLogin() {
+  const cnic = document.getElementById('login-cnic').value.trim();
+  const pass = document.getElementById('login-pass').value.trim();
+  const c = citizens.find(x => x.cnic === cnic && x.pass === pass);
+  if (!c) { alert_('login-alert', 'Wrong CNIC or Password.'); return; }
+
+  loggedIn = c;
+  isAdmin = false;
+  document.getElementById('citizen-name-title').textContent = c.name;
+  document.getElementById('badge-name').textContent = c.name;
+  document.getElementById('user-badge').classList.add('visible');
+  show('screen-citizen');
+}
+
+// ============================================================
+//                      LOGOUT
+// ============================================================
+function logout() {
+  loggedIn = null;
+  isAdmin = false;
+  document.getElementById('user-badge').classList.remove('visible');
+  selectedSlot = '';
+  currentRating = 0;
+  show('screen-main');
+}
+
+// ============================================================
+//                      COMPLAINT
+// ============================================================
+function submitComplaint() {
+  const type = document.getElementById('comp-type').value;
+  const desc = document.getElementById('comp-desc').value.trim();
+  if (!desc) { alert_('comp-alert','Description cannot be empty.'); return; }
+
+  const id = 'CMP' + (++compCount);
+  complaints.push({ id, owner: loggedIn.cnic, type, desc, status:'Pending' });
+  document.getElementById('comp-desc').value = '';
+  alert_('comp-alert', `✅ Complaint submitted! ID: <strong>${id}</strong>`, 'success');
+}
+
+function renderMyComplaints() {
+  const el = document.getElementById('my-comp-list');
+  const mine = complaints.filter(c => c.owner === loggedIn.cnic);
+  if (!mine.length) { el.innerHTML = '<div class="empty">You have not submitted any complaints yet.</div>'; return; }
+  el.innerHTML = mine.map(c => `
+    <div class="comp-card">
+      <div class="comp-id">${c.id}</div>
+      <div class="comp-type">${c.type}</div>
+      <div class="comp-desc">${c.desc}</div>
+      <span class="badge badge-${c.status.toLowerCase().replace(' ','-')}">${c.status}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//                      BILL
+// ============================================================
+function checkBill() {
+  const acc = document.getElementById('bill-acc').value.trim();
+  const b = billAccounts.find(x => x.id === acc);
+  if (!b) { alert_('bill-alert','Account number not found.'); document.getElementById('bill-result').innerHTML=''; return; }
+  clearAlert('bill-alert');
+  document.getElementById('bill-result').innerHTML = `
+    <div class="card bill-card mt-3" style="max-width:480px;">
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">Account Holder</div>
+      <div style="font-weight:600;font-size:1.1rem;margin-bottom:12px;">${b.name} <span style="color:var(--muted);font-size:.85rem;">#${b.id}</span></div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">Amount Due</div>
+      <div class="bill-amount">Rs. ${b.amount.toFixed(2)}</div>
+      <div style="margin-top:8px;margin-bottom:16px;"><span class="badge ${b.paid?'badge-paid':'badge-unpaid'}">${b.paid?'PAID':'UNPAID'}</span></div>
+      ${!b.paid ? `<button class="btn btn-primary" onclick="payBill('${b.id}')">💳 Pay Now</button>` : '<div style="color:var(--accent);font-size:.9rem;">✅ This bill has been paid. Thank you!</div>'}
+    </div>`;
+}
+function payBill(id) {
+  const b = billAccounts.find(x => x.id === id);
+  if (b) { b.paid = true; checkBill(); }
+}
+
+// ============================================================
+//                   ANNOUNCEMENTS
+// ============================================================
+function renderAnnouncements(cat) {
+  const list = cat === 'All' ? announcements : announcements.filter(a => a.category === cat);
+  document.getElementById('ann-list').innerHTML = list.map(a => `
+    <div class="ann-item">
+      <div class="ann-cat">${a.category}</div>
+      <div class="ann-title">${a.title}</div>
+      <div class="ann-desc">${a.desc}</div>
+    </div>
+  `).join('') || '<div class="empty">No announcements in this category.</div>';
+}
+function filterAnn(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAnnouncements(cat);
+}
+
+// ============================================================
+//                   APPOINTMENT
+// ============================================================
+function selectSlot(el, slot) {
+  document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot = slot;
+}
+function bookAppointment() {
+  const office = document.getElementById('appt-office').value;
+  const date = document.getElementById('appt-date').value;
+  if (!date) { alert_('appt-alert','Please select a date.'); return; }
+  if (!selectedSlot) { alert_('appt-alert','Please select a time slot.'); return; }
+  appointments.push({ owner: loggedIn.cnic, office, date, slot: selectedSlot, status:'Confirmed' });
+  alert_('appt-alert', `✅ Appointment booked! <strong>${office}</strong> on <strong>${date}</strong> at <strong>${selectedSlot}</strong>`, 'success');
+  selectedSlot = '';
+  document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('appt-date').value = '';
+}
+function renderMyAppts() {
+  const el = document.getElementById('my-appt-list');
+  const mine = appointments.filter(a => a.owner === loggedIn.cnic);
+  if (!mine.length) { el.innerHTML = '<div class="empty">No appointments booked yet.</div>'; return; }
+  el.innerHTML = mine.map(a => `
+    <div class="appt-card">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;">${a.office}</div>
+      <div style="color:var(--muted);font-size:.87rem;margin:4px 0;">${a.date} at ${a.slot}</div>
+      <span class="badge badge-confirmed">${a.status}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//                   LOST & FOUND
+// ============================================================
+function postLF() {
+  const item = document.getElementById('lf-item').value.trim();
+  const contact = document.getElementById('lf-contact').value.trim();
+  const area = document.getElementById('lf-area').value.trim();
+  if (!item || !contact || !area) { alert_('lf-alert','All fields are required.'); return; }
+  lostFound.push({ type: lfPostType, item, contact, area });
+  alert_('lf-alert', `✅ Your post has been added to the Lost & Found board.`, 'success');
+  setTimeout(() => show('screen-lf'), 1200);
+}
+function renderLF() {
+  const kw = (document.getElementById('lf-search')?.value || '').toLowerCase();
+  const el = document.getElementById('lf-list');
+  const filtered = lostFound.filter(x =>
+    x.item.toLowerCase().includes(kw) || x.area.toLowerCase().includes(kw)
+  );
+  if (!filtered.length) { el.innerHTML = '<div class="empty">No items found.</div>'; return; }
+  el.innerHTML = filtered.map(x => `
+    <div class="lf-card">
+      <span class="badge badge-${x.type.toLowerCase()}">${x.type}</span>
+      <div style="font-weight:600;margin:6px 0;">${x.item}</div>
+      <div style="font-size:.85rem;color:var(--muted);">📍 ${x.area}</div>
+      <div style="font-size:.85rem;color:var(--muted);">📞 ${x.contact}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//                   FEEDBACK
+// ============================================================
+function setRating(n) {
+  currentRating = n;
+  document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('active', i < n));
+}
+function submitFeedback() {
+  if (!currentRating) { alert_('fb-alert','Please select a rating.'); return; }
+  const service = document.getElementById('fb-service').value;
+  feedback.push({ service, rating: currentRating });
+  alert_('fb-alert', `✅ Thank you! You rated <strong>${service}</strong>: ${'★'.repeat(currentRating)}`, 'success');
+  currentRating = 0;
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+}
+
+// ============================================================
+//                   ADMIN LOGIN
+// ============================================================
+function adminLogin() {
+  const user = document.getElementById('admin-user').value.trim();
+  const pass = document.getElementById('admin-pass').value.trim();
+  if (user === 'Muhammad Farhan' && pass === '13579rz@') {
+    isAdmin = true;
+    document.getElementById('user-badge').classList.remove('visible');
+    show('screen-admin');
+    renderAdminComplaints();
+  } else {
+    alert_('admin-login-alert','Wrong username or password.');
+  }
+}
+
+// ============================================================
+//                   ADMIN TABS
+// ============================================================
+function adminTab(tab, btn) {
+  ['complaints','citizens','appointments','feedback','lf'].forEach(t => {
+    document.getElementById('admin-' + t).style.display = t === tab ? '' : 'none';
+  });
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'complaints') renderAdminComplaints();
+  if (tab === 'citizens') renderAdminCitizens();
+  if (tab === 'appointments') renderAdminAppointments();
+  if (tab === 'feedback') renderAdminFeedback();
+  if (tab === 'lf') renderAdminLF();
+}
+
+function renderAdminComplaints() {
+  const el = document.getElementById('admin-comp-list');
+  if (!complaints.length) { el.innerHTML = '<div class="empty">No complaints submitted yet.</div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>ID</th><th>Owner CNIC</th><th>Type</th><th>Description</th><th>Status</th><th>Update</th></tr>
+    ${complaints.map((c,i) => `<tr>
+      <td style="font-family:'Syne',sans-serif;font-size:.8rem;">${c.id}</td>
+      <td>${c.owner}</td>
+      <td>${c.type}</td>
+      <td style="max-width:180px;">${c.desc}</td>
+      <td><span class="badge badge-${c.status.toLowerCase().replace(' ','-')}">${c.status}</span></td>
+      <td>
+        <select onchange="updateStatus(${i},this.value)" style="width:120px;padding:5px 8px;font-size:.8rem;">
+          <option ${c.status==='Pending'?'selected':''} value="Pending">Pending</option>
+          <option ${c.status==='In Progress'?'selected':''} value="In Progress">In Progress</option>
+          <option ${c.status==='Resolved'?'selected':''} value="Resolved">Resolved</option>
+        </select>
+      </td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+function updateStatus(i, val) {
+  complaints[i].status = val;
+  renderAdminComplaints();
+}
+function renderAdminCitizens() {
+  const el = document.getElementById('admin-cit-list');
+  if (!citizens.length) { el.innerHTML = '<div class="empty">No citizens registered yet.</div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>Name</th><th>CNIC</th><th>Area</th><th>Phone</th></tr>
+    ${citizens.map(c=>`<tr><td>${c.name}</td><td>${c.cnic}</td><td>${c.area}</td><td>${c.phone}</td></tr>`).join('')}
+  </table></div>`;
+}
+function renderAdminAppointments() {
+  const el = document.getElementById('admin-appt-list');
+  if (!appointments.length) { el.innerHTML = '<div class="empty">No appointments booked yet.</div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>CNIC</th><th>Office</th><th>Date</th><th>Time</th><th>Status</th></tr>
+    ${appointments.map(a=>`<tr><td>${a.owner}</td><td>${a.office}</td><td>${a.date}</td><td>${a.slot}</td><td><span class="badge badge-confirmed">${a.status}</span></td></tr>`).join('')}
+  </table></div>`;
+}
+function renderAdminFeedback() {
+  const el = document.getElementById('admin-fb-list');
+  if (!feedback.length) { el.innerHTML = '<div class="empty">No feedback submitted yet.</div>'; return; }
+  const services = ['Water Supply','Electricity','Road Condition','Sanitation','City Transport'];
+  el.innerHTML = services.map(s => {
+    const arr = feedback.filter(f => f.service === s);
+    if (!arr.length) return '';
+    const avg = arr.reduce((a,b) => a+b.rating, 0) / arr.length;
+    return `<div class="fb-row">
+      <div class="fb-label">${s}</div>
+      <div class="fb-bar-bg"><div class="fb-bar" style="width:${avg/5*100}%"></div></div>
+      <div class="fb-val">${avg.toFixed(1)} ★ (${arr.length})</div>
+    </div>`;
+  }).join('');
+}
+function renderAdminLF() {
+  const el = document.getElementById('admin-lf-list');
+  if (!lostFound.length) { el.innerHTML = '<div class="empty">Board is empty.</div>'; return; }
+  el.innerHTML = lostFound.map(x => `
+    <div class="lf-card">
+      <span class="badge badge-${x.type.toLowerCase()}">${x.type}</span>
+      <div style="font-weight:600;margin:6px 0;">${x.item}</div>
+      <div style="font-size:.85rem;color:var(--muted);">📍 ${x.area} &nbsp;|&nbsp; 📞 ${x.contact}</div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
